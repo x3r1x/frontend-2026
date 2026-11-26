@@ -25,19 +25,21 @@ const historySlice = createSlice({
             state.canUndo = true;
             state.canRedo = false;
         },
-        undo: (state) => {
+        undo: (state, action: PayloadAction<Presentation>) => {
             if (state.past.length === 0) return;
-            const previous = state.past[state.past.length - 1];
+
             state.past = state.past.slice(0, -1);
-            state.future = [previous, ...state.future];
+            state.future = [action.payload, ...state.future];
+
             state.canUndo = state.past.length > 0;
             state.canRedo = true;
         },
-        redo: (state) => {
+        redo: (state, action: PayloadAction<Presentation>) => {
             if (state.future.length === 0) return;
-            const next = state.future[0];
+
             state.future = state.future.slice(1);
-            state.past = [...state.past, next];
+            state.past = [...state.past, action.payload];
+
             state.canUndo = true;
             state.canRedo = state.future.length > 0;
         },
