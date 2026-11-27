@@ -27,10 +27,11 @@ function useHistoryUI(clearSelection: () => void): HistoryUI {
         const previousPresentation =
             history.past[history.past.length - 1];
 
+        clearSelection()
         dispatch(undo(domainState));
 
         dispatch(setPresentation(previousPresentation));
-    }, [dispatch, domainState, history])
+    }, [clearSelection, dispatch, domainState, history.canUndo, history.past])
 
     const onRedo = useCallback(() => {
         if (!domainState || !history.canRedo) {
@@ -39,10 +40,11 @@ function useHistoryUI(clearSelection: () => void): HistoryUI {
 
         const nextPresentation = history.future[0];
 
+        clearSelection()
         dispatch(redo(domainState))
 
         dispatch(setPresentation(nextPresentation))
-    }, [dispatch, domainState, history.canRedo, history.future])
+    }, [clearSelection, dispatch, domainState, history.canRedo, history.future])
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
