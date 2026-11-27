@@ -1,20 +1,20 @@
-import { createRoot } from 'react-dom/client'
+import {createRoot} from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import {createTestPresentation, getTestAppState} from "./data.js";
-import {addEditorChangeHandler, getAppState, getState, setInitialAppState, setInitialState} from "./editor.js";
+import ThemeProvider from "./utils/themeContext/ThemeProvider.tsx";
+import {store} from "./store";
+import {setPresentation} from "./store/slices/presentationSlice.ts";
+import {getEmptyPresentation} from "./__tests__/presentation/presentationTestStorage.ts";
+import {Provider} from "react-redux";
 
-const initialPresentation = createTestPresentation();
-setInitialState(initialPresentation)
-
-const initialAppState = getTestAppState();
-setInitialAppState(initialAppState)
+store.dispatch(setPresentation(getEmptyPresentation()));
 
 const root = createRoot(document.getElementById('root')!)
 
-function renderApp(): void {
-    root.render(<App domainState={getState()!} appState={getAppState()!} />)
-}
-
-addEditorChangeHandler(renderApp);
-renderApp();
+root.render(
+    <Provider store={store}>
+        <ThemeProvider>
+            <App />
+        </ThemeProvider>
+    </Provider>
+)

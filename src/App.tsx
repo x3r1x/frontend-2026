@@ -4,69 +4,108 @@ import style from "./App.module.css"
 import Toolbar from "./views/toolbar/Toolbar.js";
 import SlideCollectionComponent from "./views/slideCollection/SlideCollectionComponent.js";
 import SlideView from "./views/slideView/SlideView.js";
-import type {Presentation} from "./types/presentation.js";
 import PreviewOverlay from "./views/previewOverlay/PreviewOverlay.js";
-import {onClose, onNextSlideClick, onPreviousSlideClick} from "./views/previewOverlay/PreviewOverlayActions.js";
 import {getSlideById} from "./actions/slide.js";
-import type {AppState} from "./data.js";
-import {onObjectClick} from "./AppActions.js";
+import {useState} from "react";
+import useTheme from "./utils/themeContext/useTheme.tsx";
+import * as React from "react";
+import useSelection from "./utils/useSelection.tsx";
+import TextStylePanel, {type TextStylePreview} from "./components/textStylePanel/TextStylePanel.tsx";
+import useHistoryUI from "./utils/useHistoryUI.tsx";
+import {useSelector} from "react-redux";
+import type {RootState} from "./store";
 
-type AppProps = {
-    domainState: Presentation,
-    appState: AppState
-}
+function App() {
+    const domainState = useSelector((state: RootState) => state.presentation.presentation);
 
-function App(props: AppProps) {
-    console.log("Перерисовка!");
-    const domainState: Presentation = props.domainState;
-    const appState = props.appState;
+    const [textStylePreview, setTextStylePreview] = useState<TextStylePreview | undefined>(undefined)
+    const [previewMode, setPreviewMode] = useState<boolean>(false)
 
-    if (appState.previewMode) {
+    const selectionModule = useSelection()
+    const {canUndo, canRedo, onUndo, onRedo} = useHistoryUI(selectionModule.clearObjectSelection)
+    const {theme} = useTheme()
+
+    if (!domainState) {
+        return <div>Загрузка...</div>;
+    }
+
+    if (previewMode) {
         return (
             <PreviewOverlay
                 presentation={domainState}
-                currentSelectedSlide={appState.previewSlide}
-                onClose={onClose}
-                onBack={onPreviousSlideClick}
-                onNext={() => onNextSlideClick(props.domainState.slideCollection.length)}
+                onClose={() => setPreviewMode(false)}
             />
         )
     }
 
+    const containerThemeClassName = theme === "light"
+        ? style.containerLight
+        : style.containerDark
+
+    const selectedSlideId = selectionModule.selectedSlideIds.length !== 0
+        ? selectionModule.selectedSlideIds[0]
+        : undefined
+    const selectedSlide = selectedSlideId
+        ? getSlideById(domainState.slideCollection, selectedSlideId)
+        : undefined
+
     return (
-        <div className={style.container}>
+        <div className={style.container + " " + containerThemeClassName}>
             <Header
                 presentationName={domainState.name}
-                isDarkMode={appState.isDarkMode}
+                onPreviewClick={() => setPreviewMode(true)}
+                canRedo={canRedo}
+                canUndo={canUndo}
+                onRedo={onRedo}
+                onUndo={onUndo}
             />
             <Toolbar
-                appState={appState}
                 domainState={domainState}
+                selectedSlideIds={selectionModule.selectedSlideIds}
+                selectedObjectIds={selectionModule.selectedObjectIds}
+                clearObjectSelection={selectionModule.clearObjectSelection}
+                clearFullSelection={selectionModule.clearFullSelection}
             />
 
             <div className={style.workspace}>
                 <SlideCollectionComponent
-                    tempDomainState={domainState}
-                    appState={appState}
                     slideCollection={domainState.slideCollection}
-                    selectedIds={appState.selectedSlideIds}
+                    selectedSlideIds={selectionModule.selectedSlideIds}
+                    onSlideViewClick={selectionModule.onSlideViewClick}
                 />
 
                 <div className={style.divider}/>
 
                 <div className={style.slideViewContainer}>
                     {
-                        appState.selectedSlideIds
+                        selectedSlide
                             ? <SlideView
-                                slide={getSlideById(domainState.slideCollection, appState.selectedSlideIds[0])}
-                                selectedObjectIds={appState.selectedObjectIds}
+                                slide={selectedSlide}
+                                selectedObjectIds={selectionModule.selectedObjectIds}
                                 objectsEditable={true}
-                                onObjectClick={onObjectClick}
+                                onClick={(event: React.MouseEvent<HTMLDivElement>) => {
+                                    if (event.target === event.currentTarget) {
+                                        setTextStylePreview(undefined)
+                                        selectionModule.clearObjectSelection()
+                                    }
+                                }}
+                                textStylePreview={textStylePreview}
+                                onObjectClick={selectionModule.onObjectClick}
                                 scale={0.7}
                             />
                             : null
                     }
                 </div>
+
+                {
+                    selectionModule.selectedObjectIds.length !== 0 && selectedSlide
+                        ? <TextStylePanel
+                            slide={selectedSlide}
+                            objectId={selectionModule.selectedObjectIds[0]}
+                            onTextPreviewChange={(newTextStylePreview) => setTextStylePreview(newTextStylePreview)}
+                        />
+                        : null
+                }
             </div>
         </div>
     )

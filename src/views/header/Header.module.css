@@ -2,9 +2,16 @@
     height: 10%;
     width: 96%;
     display: flex;
-    justify-content: space-between;
+    gap: 23%;
     padding: 0 2%;
+}
+
+.containerLight {
     background-color: #FFFFFF;
+}
+
+.containerDark {
+    background-color: #000000;
 }
 
 .nameDiv {

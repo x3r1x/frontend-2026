@@ -4,40 +4,79 @@ import AppIcon from "../../components/header/appIcon/AppIcon.js";
 import ThemeSwitcher from "../../components/header/themeSwitcher/ThemeSwitcher.js";
 import HeaderButton from "../../components/header/headerButton/HeaderButton.js";
 import {TEXT_CONSTANTS} from "../../AppConstants.js";
-import {onPresentationNameChange, onPreviewClick} from "./HeaderActions.js";
 import TextInput from "../../components/general/textInput/TextInput.js";
+import useTheme from "../../utils/themeContext/useTheme.tsx";
+import usePdfExport from "../../utils/usePdfExport.tsx";
+import {useAppDispatch} from "../../utils/useAppDispatch.tsx";
+import {updatePresentationName} from "../../store/slices/presentationSlice.ts";
+import {useSelector} from "react-redux";
+import type {RootState} from "../../store";
 
 type HeaderProps = {
     presentationName: string,
-    isDarkMode: boolean,
+    onPreviewClick: () => void,
+    canUndo: boolean,
+    canRedo: boolean,
+    onUndo: () => void,
+    onRedo: () => void
 }
 
 function Header(props: HeaderProps) {
+    const {theme} = useTheme()
+    const {exportToPdf} = usePdfExport()
+
+    const dispatch = useAppDispatch()
+    const currentState = useSelector((state: RootState) => state.presentation.presentation)
+
+    if (!currentState) {
+        return null
+    }
+
+    const containerThemeClassName = theme === "light"
+        ? style.containerLight
+        : style.containerDark
+
+    const textInputThemeClassName = theme === "light"
+        ? inputStyle.nameFieldLight
+        : inputStyle.nameFieldDark
+
     return (
-        <div className={style.container}>
+        <div className={style.container + " " + containerThemeClassName}>
             <div className={style.nameDiv}>
                 <AppIcon/>
                 <TextInput
                     text={props.presentationName}
-                    className={inputStyle.nameField}
+                    className={inputStyle.nameField + " " + textInputThemeClassName}
                     editable={true}
-                    onChange={onPresentationNameChange}
+                    onChange={(name: string) => dispatch(updatePresentationName({name}))}
                 />
             </div>
 
             <div className={style.actionDiv}>
-                <ThemeSwitcher
-                    isDarkMode={props.isDarkMode}
+                <HeaderButton
+                    text={TEXT_CONSTANTS.UNDO_TEXT}
+                    enabled={props.canUndo}
+                    onClick={props.onUndo}
                 />
 
                 <HeaderButton
+                    text={TEXT_CONSTANTS.REDO_TEXT}
+                    enabled={props.canRedo}
+                    onClick={props.onRedo}
+                />
+
+                <ThemeSwitcher/>
+
+                <HeaderButton
                     text={TEXT_CONSTANTS.PREVIEW_TEXT}
-                    onClick={onPreviewClick}
+                    enabled={true}
+                    onClick={props.onPreviewClick}
                 />
 
                 <HeaderButton
                     text={TEXT_CONSTANTS.EXPORT_PRESENTATION_TEXT}
-                    onClick={() => {}}
+                    enabled={true}
+                    onClick={() => exportToPdf(currentState)}
                 />
             </div>
         </div>

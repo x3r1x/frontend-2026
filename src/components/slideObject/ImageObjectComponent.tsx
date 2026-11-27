@@ -6,6 +6,7 @@ type ImageObjectComponentProps = {
     baseObjectStyle: object,
     editable: boolean,
     onChange?: () => void,
+    onMouseDown?: (event: React.MouseEvent) => void
     onClick?: () => void
 }
 
@@ -15,9 +16,13 @@ function ImageObjectComponent(props: ImageObjectComponentProps) {
             alt={""}
             src={props.imageObject.src}
             style={props.baseObjectStyle}
-            className={props.editable ? style.imageContainer : ""}
-            onChange={props.onChange ?? props.onChange}
-            onClick={props.onClick ?? props.onClick}
+            className={props.editable
+                ? style.imageContainer
+                : ""
+            }
+            onChange={props.onChange}
+            onMouseDown={props.onMouseDown}
+            onClick={props.onClick}
         />
     )
 }

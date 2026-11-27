@@ -1,0 +1,40 @@
+import {configureStore, createListenerMiddleware} from "@reduxjs/toolkit";
+import presentationSlice, {setPresentation} from "./slices/presentationSlice.ts";
+import historySlice, {pushHistory} from "./slices/historySlice.ts";
+
+export type RootState = {
+    presentation: ReturnType<typeof presentationSlice>;
+    history: ReturnType<typeof historySlice>;
+}
+
+const historyMiddleware = createListenerMiddleware<RootState>();
+
+historyMiddleware.startListening({
+    predicate: action =>
+        action.type.startsWith("presentation") &&
+        action.type !== setPresentation.type,
+
+    effect: (_, listenerApi) => {
+        const previousState = listenerApi.getOriginalState();
+
+        const previousPresentation =
+            previousState.presentation.presentation;
+
+        if (previousPresentation) {
+            listenerApi.dispatch(
+                pushHistory(previousPresentation)
+            );
+        }
+    }
+})
+
+export const store = configureStore({
+    reducer: {
+        presentation: presentationSlice,
+        history: historySlice
+    },
+
+    middleware: getDefaultMiddleware => getDefaultMiddleware().prepend(historyMiddleware.middleware)
+})
+
+export type AppDispatch = typeof store.dispatch;

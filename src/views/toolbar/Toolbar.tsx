@@ -1,19 +1,106 @@
 import style from "./Toolbar.module.css"
 import {PATH_CONSTANTS, TEXT_CONSTANTS} from "../../AppConstants.js";
-import type {AppState} from "../../data.js";
-import {onAddSlide, onRemoveObjects, onRemoveSlides, onSlideActionButtonClick} from "./ToolbarActions.js";
 import type {Presentation} from "../../types/presentation.js";
-import {getSlideById} from "../../actions/slide.js";
 import Button from "../../components/general/button/Button.js";
+import {useEffect, useState} from "react";
+import useTheme from "../../utils/themeContext/useTheme.tsx";
+import {getSlideById} from "../../actions/slide.ts";
+import useImageLoader from "../../utils/useImageLoader.tsx";
+import BackgroundPicker from "../../components/toolbar/backgroundPicker/BackgroundPicker.tsx";
+import {useAppDispatch} from "../../utils/useAppDispatch.tsx";
+import {addSlide, removeSlides, addSlideObject, removeObjects} from "../../store/slices/presentationSlice.ts";
+import {generateId} from "../../actions/presentation.ts";
+import {getDefaultBaseObject, getDefaultTextObjectProps} from "../../data.ts";
+import {type ImageObjectProps} from "../../actions/objects.ts";
 
 type ToolbarProps = {
     domainState: Presentation
-    appState: AppState
+    selectedSlideIds: string[],
+    selectedObjectIds: string[],
+    clearObjectSelection: () => void,
+    clearFullSelection: () => void
 }
 
+type ToolbarOptions = "mouse" | "change background";
+
 function Toolbar(props: ToolbarProps) {
+    const dispatch = useAppDispatch()
+    const [toolbarOption, setToolbarOption] = useState<ToolbarOptions>("mouse")
+    const {theme} = useTheme()
+
+    const onAddImageClick = (src: string) => {
+        if (props.selectedSlideIds.length === 0) {
+            return;
+        }
+
+        const imageProps: ImageObjectProps = {
+            type: "image",
+            src: src
+        }
+
+        dispatch(addSlideObject({
+            slideId: props.selectedSlideIds[0],
+            baseObject: getDefaultBaseObject(),
+            props: imageProps
+        }))
+    }
+
+    const {inputRef, onLoaderButtonClick, onFileChange} = useImageLoader((newSrc: string) => {
+        if (props.selectedSlideIds.length === 0) {
+            return;
+        }
+
+        onAddImageClick(newSrc)
+    })
+
+    const onAddSlide = () => dispatch(addSlide({slideId: generateId()}))
+
+    const onRemoveSlides = () => {
+        dispatch(removeSlides({slideIds: props.selectedSlideIds}))
+        props.clearFullSelection()
+    }
+
+    const onAddTextClick = () => {
+        if (props.selectedSlideIds.length === 0) {
+            return;
+        }
+
+        dispatch(addSlideObject({
+            slideId: props.selectedSlideIds[0],
+            baseObject: getDefaultBaseObject(),
+            props: getDefaultTextObjectProps()
+        }))
+    }
+
+    const onRemoveObjects = () => {
+        if (props.selectedSlideIds.length === 0) {
+            return;
+        }
+
+        dispatch(removeObjects({slideId: props.selectedSlideIds[0], objectIds: props.selectedObjectIds}))
+        props.clearObjectSelection()
+    }
+
+
+    useEffect(() => {
+        if (props.selectedSlideIds.length === 0 || props.selectedObjectIds.length !== 0) {
+            setToolbarOption("mouse")
+        }
+    }, [props.selectedObjectIds, props.selectedSlideIds.length])
+
+    const containerThemeClassName = theme === "light"
+        ? style.containerLight
+        : style.containerDark
+
     return (
-        <div className={style.container}>
+        <div className={style.container + " " + containerThemeClassName}>
+            <input
+                style={{display: "none"}}
+                ref={inputRef}
+                type={"file"}
+                accept={"image/"}
+                onChange={onFileChange}
+            />
             <Button
                 text={TEXT_CONSTANTS.NEW_SLIDE_TEXT}
                 imageSrc={PATH_CONSTANTS.PLUS_IMAGE_SRC}
@@ -22,11 +109,11 @@ function Toolbar(props: ToolbarProps) {
             <Button
                 imageSrc={PATH_CONSTANTS.TRASH_ICON_SRC}
                 mode={
-                    props.appState.selectedSlideIds.length === 0
+                    props.selectedSlideIds.length === 0
                         ? "disabled"
                         : "default"
                 }
-                onClick={() => onRemoveSlides(props.appState)}
+                onClick={onRemoveSlides}
             />
 
             <div className={style.spacer}/>
@@ -34,55 +121,71 @@ function Toolbar(props: ToolbarProps) {
             <Button
                 imageSrc={PATH_CONSTANTS.MOUSE_ICON_SRC}
                 mode={
-                    props.appState.toolbarOption === "mouse"
+                    toolbarOption === "mouse"
                         ? "selected"
                         : "default"
                 }
-                onClick={() => onSlideActionButtonClick("mouse")}
+                onClick={() => setToolbarOption("mouse")}
             />
             <Button
                 text={TEXT_CONSTANTS.ADD_NEW_TEXT_TEXT}
                 imageSrc={PATH_CONSTANTS.PLUS_IMAGE_SRC}
                 mode={
-                    props.appState.toolbarOption === "add text"
-                        ? "selected"
+                    props.selectedSlideIds.length === 0
+                        ? "disabled"
                         : "default"
                 }
-                onClick={() => onSlideActionButtonClick("add text")}
+                onClick={() => {
+                    if (props.selectedSlideIds.length !== 0) {
+                        onAddTextClick()
+                    }
+                }}
             />
             <Button
                 text={TEXT_CONSTANTS.ADD_NEW_IMAGE_TEXT}
                 imageSrc={PATH_CONSTANTS.PLUS_IMAGE_SRC}
                 mode={
-                    props.appState.toolbarOption === "add image"
-                        ? "selected"
+                    props.selectedSlideIds.length === 0
+                        ? "disabled"
                         : "default"
                 }
-                onClick={() => onSlideActionButtonClick("add image")}
+                onClick={onLoaderButtonClick}
             />
 
-            <Button
-                text={TEXT_CONSTANTS.CHANGE_BACKGROUND_TEXT}
-                imageSrc={PATH_CONSTANTS.BACKGROUND_ICON_SRC}
+            <BackgroundPicker
                 mode={
-                    props.appState.toolbarOption === "change background"
-                        ? "selected"
-                        : "default"
+                    props.selectedSlideIds.length !== 0
+                        ? toolbarOption === "change background"
+                            ? "selected"
+                            : "default"
+                        : "disabled"
                 }
-                onClick={() => onSlideActionButtonClick("change background")}
+                onButtonClick={() => {
+                    if (props.selectedSlideIds.length !== 0) {
+                        setToolbarOption("change background")
+                    }
+                }}
+                slideBackground={
+                    props.selectedSlideIds.length !== 0
+                        ? getSlideById(props.domainState.slideCollection, props.selectedSlideIds[0])?.background
+                        : undefined
+                }
+                slideId={
+                    props.selectedSlideIds.length !== 0
+                        ? props.selectedSlideIds[0]
+                        : undefined
+                }
             />
+
 
             <Button
                 imageSrc={PATH_CONSTANTS.TRASH_ICON_SRC}
                 mode={
-                    props.appState.selectedObjectIds.length === 0
+                    props.selectedObjectIds.length === 0
                         ? "disabled"
                         : "default"
                 }
-                onClick={() => onRemoveObjects(
-                    getSlideById(props.domainState.slideCollection, props.appState.selectedSlideIds[0]),
-                    props.appState
-                )}
+                onClick={onRemoveObjects}
             />
         </div>
     )

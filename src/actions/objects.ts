@@ -5,6 +5,11 @@ import type {
     Vector
 } from "../types/objects.js";
 
+function getObjectById(objects: SlideObject[], id: string): SlideObject | undefined {
+    return objects.find(object => object.id === id)
+}
+
+
 type TextObjectProps = {
     text: string;
     fontFamily: string;
@@ -18,7 +23,12 @@ type ImageObjectProps = {
     type: "image";
 }
 
-function addSlideObject(slide: Slide, baseObject: BaseSlideObject, props: TextObjectProps | ImageObjectProps): Slide {
+type AddSlideObjectProps = {
+    baseObject: BaseSlideObject,
+    props: TextObjectProps | ImageObjectProps
+}
+
+function addSlideObject(slide: Slide, {baseObject, props}: AddSlideObjectProps): Slide {
     const object = {
         ...baseObject,
         ...props
@@ -45,7 +55,12 @@ function removeObjects(slide: Slide, {objectIds}: RemoveObjectsParams): Slide {
     }
 }
 
-function moveObjects(slide: Slide, objectIds: string[], shift: Vector): Slide {
+type MoveObjectsParams = {
+    objectIds: string[],
+    shift: Vector
+}
+
+function moveObjects(slide: Slide, {objectIds, shift}: MoveObjectsParams): Slide {
     const newObjectsArray: SlideObject[] = slide.objects.map(object => {
         if (objectIds.includes(object.id)) {
             return {
@@ -66,7 +81,12 @@ function moveObjects(slide: Slide, objectIds: string[], shift: Vector): Slide {
     }
 }
 
-function resizeObject(slide: Slide, objectId: string, newSize: ObjectSize): Slide {
+type ResizeObjectParams = {
+    objectId: string,
+    newSize: ObjectSize
+}
+
+function resizeObject(slide: Slide, {objectId, newSize}: ResizeObjectParams): Slide {
     return modifyObject(slide, objectId, { size: newSize })
 }
 
@@ -103,6 +123,7 @@ function modifyObject(slide: Slide, objectId: string, payload: Partial<SlideObje
 export {
     type TextObjectProps,
     type ImageObjectProps,
+    getObjectById,
     addSlideObject,
     removeObjects,
     moveObjects,
