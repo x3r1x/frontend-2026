@@ -39,7 +39,7 @@ function useHistoryUI(): HistoryUI {
 
         const nextPresentation = history.future[0];
 
-        dispatch(redo(nextPresentation))
+        dispatch(redo(domainState))
 
         dispatch(setPresentation(nextPresentation))
     }, [dispatch, domainState, history.canRedo, history.future])

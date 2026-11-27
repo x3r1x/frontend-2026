@@ -1,8 +1,8 @@
 import type {Presentation} from "../types/presentation.js";
 import type {Background, GradientBackground, ImageBackground, Slide, SolidBackground} from "../types/slide.js";
 
-function getSlideById(slides: Slide[], id: string): Slide {
-    return slides.find(slide => slide.id === id)!;
+function getSlideById(slides: Slide[], id: string): Slide | undefined {
+    return slides.find(slide => slide.id === id)
 }
 
 type SlideActionContainerParams = {
@@ -36,8 +36,6 @@ function addSlide(presentation: Presentation, {slideId, slideName = ""}: AddSlid
         background: newSlideBackground,
         objects: []
     }
-
-    console.log(slideId)
 
     return {
         ...presentation,

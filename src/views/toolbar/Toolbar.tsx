@@ -161,7 +161,7 @@ function Toolbar(props: ToolbarProps) {
                 }}
                 slideBackground={
                     props.selectedSlideIds.length !== 0
-                        ? getSlideById(props.domainState.slideCollection, props.selectedSlideIds[0]).background
+                        ? getSlideById(props.domainState.slideCollection, props.selectedSlideIds[0])?.background
                         : undefined
                 }
                 slideId={

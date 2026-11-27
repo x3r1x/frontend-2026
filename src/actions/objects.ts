@@ -5,8 +5,8 @@ import type {
     Vector
 } from "../types/objects.js";
 
-function getObjectById(objects: SlideObject[], id: string): SlideObject {
-    return objects.find(object => object.id === id)!
+function getObjectById(objects: SlideObject[], id: string): SlideObject | undefined {
+    return objects.find(object => object.id === id)
 }
 
 
