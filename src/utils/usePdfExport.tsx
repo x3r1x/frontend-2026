@@ -4,6 +4,9 @@ import html2canvas from "html2canvas";
 import type {Presentation} from "../types/presentation.ts";
 import SlideView from "../views/slideView/SlideView.tsx";
 import {createRoot} from "react-dom/client";
+import {flushSync} from "react-dom";
+import {Provider} from "react-redux";
+import {store} from "../store";
 
 const PDF_WIDTH = 297;
 const PDF_HEIGHT = 210;
@@ -24,7 +27,14 @@ const usePdfExport = () => {
         )
 
         const tempRoot = createRoot(document.getElementById("exportToPdfRoot")!)
-        await tempRoot.render(newSlidesArray)
+
+        flushSync(() => {
+            tempRoot.render(
+                <Provider store={store}>
+                    {newSlidesArray}
+                </Provider>
+            );
+        });
 
         const slideElements = document.querySelectorAll(".slide-canvas");
 

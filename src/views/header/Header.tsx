@@ -77,7 +77,7 @@ function Header(props: HeaderProps) {
                     text={TEXT_CONSTANTS.EXPORT_PRESENTATION_TEXT}
                     enabled={true}
                     onClick={() => exportToPdf(currentState)}
-                />as a review of
+                />
             </div>
         </div>
     )

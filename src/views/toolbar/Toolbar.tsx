@@ -78,7 +78,7 @@ function Toolbar(props: ToolbarProps) {
         }
 
         dispatch(removeObjects({slideId: props.selectedSlideIds[0], objectIds: props.selectedObjectIds}))
-        props.clearFullSelection()
+        props.clearObjectSelection()
     }
 
 
