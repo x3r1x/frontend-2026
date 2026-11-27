@@ -52,7 +52,7 @@ function TextStylePanel(props: TextStylePanelProps) {
     }
 
     useEffect(() => {
-        if (object.type !== "text") {
+        if (!object || object.type !== "text") {
             return;
         }
 
@@ -63,7 +63,7 @@ function TextStylePanel(props: TextStylePanelProps) {
         })
     }, [object]);
 
-    if (object.type !== "text") {
+    if (!object || object.type !== "text") {
         return;
     }
 
