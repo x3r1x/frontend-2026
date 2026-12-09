@@ -6,7 +6,7 @@ import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import staticPlugin from '@fastify/static';
 import authRoutes from './routes/auth.js';
-import presentationRoutes from './routes/presentation.js';
+import presentationRoutes from './routes/presentations.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = Fastify({ logger: true }); // logger: true — логирование запросов
