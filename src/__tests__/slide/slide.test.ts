@@ -40,7 +40,7 @@ describe("addSlide", () => {
             slideCollection: [newSlide]
         }
 
-        const presentationWithSlide = addSlide(emptyPresentation, newSlideId, newSlideName)
+        const presentationWithSlide = addSlide(emptyPresentation, {slideId: newSlideId, slideName: newSlideName})
 
         expect(presentationWithSlide).toEqual(expectedPresentation)
         expect(emptyPresentation).toEqual(emptyPresentationCopy)
@@ -62,7 +62,7 @@ describe("addSlide", () => {
             slideCollection: [...oldPresentation.slideCollection, newSlide]
         }
 
-        const presentationWithSlide = addSlide(oldPresentation, newSlideId)
+        const presentationWithSlide = addSlide(oldPresentation, {slideId: newSlideId})
 
         expect(presentationWithSlide).toEqual(expectedPresentation)
         expect(oldPresentation).toEqual(oldPresentationCopy)
@@ -80,14 +80,14 @@ describe("removeSlides", () => {
             slideCollection: [oldPresentation.slideCollection[1]]
         }
 
-        const presentationWithoutSlides = removeSlides(oldPresentation, removingSlideIds)
+        const presentationWithoutSlides = removeSlides(oldPresentation, {slideIds: removingSlideIds})
 
         expect(presentationWithoutSlides).toEqual(expectedPresentation)
         expect(oldPresentation).toEqual(oldPresentationCopy)
     })
 
     it("does nothing when void given", () => {
-        const actionedPresentation = removeSlides(oldPresentation, [])
+        const actionedPresentation = removeSlides(oldPresentation, {slideIds: []})
 
         expect(actionedPresentation).toEqual(oldPresentation)
         expect(oldPresentation).toEqual(oldPresentationCopy)
@@ -109,7 +109,7 @@ describe("moveSlide", () => {
 
     it("changes slides order when moving back", () => {
         const expectedPresentation: Presentation = {
-            ...getEmptyPresentation(),
+            ...oldPresentation,
             slideCollection: [slide1, slide4, slide2, slide3, slide5]
         }
 
@@ -121,7 +121,7 @@ describe("moveSlide", () => {
 
     it("changes slides order when moving forward", () => {
         const expectedPresentation: Presentation = {
-            ...getEmptyPresentation(),
+            ...oldPresentation,
             slideCollection: [slide1, slide3, slide2, slide4, slide5]
         }
 
@@ -133,7 +133,7 @@ describe("moveSlide", () => {
 
     it("places the slide to the beginning correctly", () => {
         const expectedPresentation: Presentation = {
-            ...getEmptyPresentation(),
+            ...oldPresentation,
             slideCollection: [slide5, slide1, slide2, slide3, slide4]
         }
 
@@ -145,7 +145,7 @@ describe("moveSlide", () => {
 
     it("places the slide to the end correctly", () => {
         const expectedPresentation: Presentation = {
-            ...getEmptyPresentation(),
+            ...oldPresentation,
             slideCollection: [slide1, slide3, slide4, slide5, slide2]
         }
 

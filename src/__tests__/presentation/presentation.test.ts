@@ -25,7 +25,7 @@ describe("updatePresentationName", () => {
         const oldPresentation = getOldPresentation()
         const oldPresentationCopy = structuredClone(oldPresentation)
 
-        const changedPresentation = updatePresentationName(oldPresentation, newPresentationName)
+        const changedPresentation = updatePresentationName(oldPresentation, {name: newPresentationName})
         const expectedPresentation = getChangedNamePresentation()
 
         expect(changedPresentation).toEqual(expectedPresentation)

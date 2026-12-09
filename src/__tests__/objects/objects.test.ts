@@ -51,7 +51,7 @@ describe("addSlideObject", () => {
             type: "text"
         }
 
-        const slideWithTextObject = addSlideObject(oldSlide, baseObject, textObjectProps)
+        const slideWithTextObject = addSlideObject(oldSlide, {baseObject, props: textObjectProps})
 
         expect(slideWithTextObject).toEqual(expectedSlide)
         expect(oldSlide).toEqual(oldSlideCopy)
@@ -77,7 +77,7 @@ describe("addSlideObject", () => {
             type: "image"
         }
 
-        const slideWithImageObject = addSlideObject(oldSlide, baseObject, imageObjectProps)
+        const slideWithImageObject = addSlideObject(oldSlide, {baseObject, props: imageObjectProps})
 
         expect(slideWithImageObject).toEqual(expectedSlide)
         expect(oldSlide).toEqual(oldSlideCopy)
@@ -93,16 +93,16 @@ describe("removeObjects", () => {
 
         const expectedSlide: Slide = {
             ...oldSlide,
-            objects: [oldSlide.objects[1], oldSlide.objects[4]]
+            objects: [oldSlide.objects[1], oldSlide.objects[4], oldSlide.objects[5]]
         }
-        const slideWithoutObjects = removeObjects(oldSlide, removingObjectIds)
+        const slideWithoutObjects = removeObjects(oldSlide, {objectIds: removingObjectIds})
 
         expect(slideWithoutObjects).toEqual(expectedSlide)
         expect(oldSlide).toEqual(oldSlideCopy)
     })
 
     it("does nothing when void given", () => {
-        const actionedSlide = removeObjects(oldSlide, [])
+        const actionedSlide = removeObjects(oldSlide, {objectIds: []})
 
         expect(actionedSlide).toEqual(oldSlide)
         expect(oldSlide).toEqual(oldSlideCopy)
@@ -138,7 +138,10 @@ describe("moveObjects", () => {
             ...oldSlide,
             objects: [imageObject2, movedObject1, movedObject2, imageObject2, imageObject1]
         }
-        const slideWithMovedObjects: Slide = moveObjects(oldSlide, [oldSlide.objects[1].id, oldSlide.objects[2].id], delta)
+        const slideWithMovedObjects: Slide = moveObjects(oldSlide, {
+            objectIds: [oldSlide.objects[1].id, oldSlide.objects[2].id],
+            shift: delta
+        })
 
         expect(slideWithMovedObjects).toEqual(expectedSlide)
         expect(oldSlide).toEqual(oldSlideCopy)
@@ -164,7 +167,7 @@ describe("resizeObject", () => {
             ...oldSlide,
             objects: [imageObject2, resizedObject, textObject1, imageObject2, imageObject1]
         }
-        const slideWithResizedObjects: Slide = resizeObject(oldSlide, oldSlide.objects[1].id, newSize)
+        const slideWithResizedObjects: Slide = resizeObject(oldSlide, {objectId: oldSlide.objects[1].id, newSize})
 
         expect(slideWithResizedObjects).toEqual(expectedSlide)
         expect(oldSlide).toEqual(oldSlideCopy)

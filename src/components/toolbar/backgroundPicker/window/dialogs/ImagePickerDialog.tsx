@@ -10,19 +10,16 @@ type ImagePickerDialogProps = {
 function ImagePickerDialog(props: ImagePickerDialogProps) {
     const dispatch = useAppDispatch()
 
-    if (!props.slideId) {
+    const slideId = props.slideId
+    const {inputRef, onLoaderButtonClick, onFileChange} = useImageLoader((newSrc: string) => {
+        if (slideId) {
+            dispatch(setSlideBackgroundImage({slideId, imageUrl: newSrc}))
+        }
+    })
+
+    if (!slideId) {
         return null
     }
-
-    const slideId = props.slideId
-
-    const onImageInput = (value: string) => {
-        dispatch(setSlideBackgroundImage({slideId: slideId, imageUrl: value}))
-    }
-
-    const {inputRef, onLoaderButtonClick, onFileChange} = useImageLoader((newSrc: string) => {
-        onImageInput(newSrc)
-    })
 
     return (
         <>
@@ -30,7 +27,7 @@ function ImagePickerDialog(props: ImagePickerDialogProps) {
                 ref={inputRef}
                 style={{display: "none"}}
                 type={"file"}
-                accept={"image/"}
+                accept={"image/*"}
                 onChange={onFileChange}
             />
 

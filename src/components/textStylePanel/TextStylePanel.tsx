@@ -33,9 +33,9 @@ function TextStylePanel(props: TextStylePanelProps) {
 
     const object = getObjectById(props.slide.objects, props.objectId)
     const [textObjectProps, setTextObjectProps] = useState<TextObjectComponentProps>({
-        fontFamily: object.type === "text" ? object.fontFamily : "",
-        fontColor: object.type === "text" ? object.fontColor : "",
-        fontSize: object.type === "text" ? object.fontSize : 0
+        fontFamily: object?.type === "text" ? object.fontFamily : "",
+        fontColor: object?.type === "text" ? object.fontColor : "",
+        fontSize: object?.type === "text" ? object.fontSize : 0
     })
     const {theme} = useTheme();
 

@@ -18,11 +18,15 @@ function GradientPickerDialog(props: GradientPickerDialogProps) {
     const domainState = useSelector((state: RootState) => state.presentation.presentation)
     const colorInputRef = useRef<HTMLInputElement>(null)
 
-    if (!props.slideId || !domainState) {
-        return
+    const slideId = props.slideId
+    if (!slideId || !domainState) {
+        return null
     }
 
-    const slide = getSlideById(domainState.slideCollection, props.slideId)
+    const slide = getSlideById(domainState.slideCollection, slideId)
+    if (!slide) {
+        return null
+    }
 
     const onGradientAdd = (value: string) => {
         const newColors = slide.background.type === "gradient"
@@ -33,7 +37,7 @@ function GradientPickerDialog(props: GradientPickerDialogProps) {
             ? slide.background.angle
             : 0
 
-        dispatch(setSlideBackgroundGradient({slideId: props.slideId!, colors: newColors, angle: newAngle}))
+        dispatch(setSlideBackgroundGradient({slideId, colors: newColors, angle: newAngle}))
     }
 
     const onGradientAngleChange = (value: number) => {
@@ -45,11 +49,7 @@ function GradientPickerDialog(props: GradientPickerDialogProps) {
             ? value
             : 0
 
-        dispatch(setSlideBackgroundGradient({slideId: props.slideId!, colors: newColors, angle: newAngle}))
-    }
-
-    if (!props.slideId) {
-        return null
+        dispatch(setSlideBackgroundGradient({slideId, colors: newColors, angle: newAngle}))
     }
 
     return (
