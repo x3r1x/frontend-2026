@@ -4,14 +4,11 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Создаём базу данных в папке server/data.db
 const db: Database.Database = new Database(path.join(__dirname, '..', 'data.db'));
 
-// Включаем foreign keys (обязательно для SQLite)
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = true');
 
-// Создаём таблицы, если они не существуют
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
@@ -32,7 +29,6 @@ db.exec(`
   );
 `);
 
-// Утилита для безопасных запросов
 function prepare<Result = unknown>(sql: string): Database.Statement<unknown[], Result> {
     return db.prepare<unknown[], Result>(sql);
 }

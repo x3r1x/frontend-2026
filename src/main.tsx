@@ -1,6 +1,5 @@
 import {createRoot} from 'react-dom/client'
 import './index.css'
-import App from './App.tsx'
 import ThemeProvider from "./utils/themeContext/ThemeProvider.tsx";
 import {store} from "./store";
 import {setPresentation} from "./store/slices/presentationSlice.ts";

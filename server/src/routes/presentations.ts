@@ -5,7 +5,6 @@ import {authenticate} from '../middleware/auth.js';
 type PresentationContent = { id: string; name: string; data: string; updated_at: string };
 
 export default async function presentationRoutes(app: FastifyInstance): Promise<void> {
-    // --- Список презентаций ---
     app.get('/', async (request) => {
         const user = authenticate(request);
 
@@ -14,7 +13,6 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
         ).all(user.id);
     });
 
-    // --- Одна презентация ---
     app.get('/:id', async (request, reply) => {
         const user = authenticate(request);
         const { id } = request.params as { id: string };
@@ -30,7 +28,6 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
         return presentation;
     });
 
-    // --- Создание презентации ---
     app.post('/', async (request, reply) => {
         const user = authenticate(request);
         const body = request.body as { name: string; data: string };
@@ -56,7 +53,6 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
         });
     });
 
-    // --- Обновление презентации ---
     app.put('/:id', async (request, reply) => {
         const user = authenticate(request);
         const { id } = request.params as { id: string };
@@ -84,7 +80,6 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
         return updated;
     });
 
-    // --- Удаление презентации ---
     app.delete('/:id', async (request, reply) => {
         const user = authenticate(request);
         const { id } = request.params as { id: string };

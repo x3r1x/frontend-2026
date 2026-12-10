@@ -38,11 +38,12 @@ function LoginPage() {
 
     return (
         <div className={style.container + " " + containerThemeClassName}>
-            {signedIn
+            {
+                signedIn
                 ? (
                     <div className={style.card + " " + cardThemeClassName}>
                         <h1 className={style.cardHeader}>Signed in</h1>
-                        <a className={style.actionButton} href="#" onClick={handleLogout()}>Log out</a>
+                        <a className={style.actionButton} onClick={handleLogout}>Log out</a>
                     </div>
                 )
                 : (
@@ -69,7 +70,7 @@ function LoginPage() {
                             onChange={event => setPassword(event.target.value)}
                         />
 
-                        <a className={style.actionButton} onClick={handleLogin()}>Log in</a>
+                        <a className={style.actionButton} onClick={handleLogin}>Log in</a>
                     </div>
                 )
             }
