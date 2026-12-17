@@ -19,7 +19,10 @@ function TextInput(props: TextInputProps) {
             suppressContentEditableWarning={true}
             onClick={props.onClick}
             onMouseDown={props.onMouseDown}
-            onBlur={event => props.onChange(event.currentTarget.textContent)}
+            onBlur={event => {
+                const text = event.currentTarget.textContent
+                if (text !== props.text) props.onChange(text)
+            }}
         >
             {props.text}
         </div>

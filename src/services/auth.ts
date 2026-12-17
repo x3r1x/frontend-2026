@@ -36,3 +36,8 @@ function getToken(): string | null {
 }
 
 export {register, login, logout, getToken};
+
+
+export function isAuthenticated(): boolean {
+    return Boolean(getToken());
+}

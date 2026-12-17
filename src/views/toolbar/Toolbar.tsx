@@ -13,7 +13,18 @@ import {generateId} from "../../actions/presentation.ts";
 import {getDefaultBaseObject, getDefaultTextObjectProps} from "../../data.ts";
 import {type ImageObjectProps} from "../../actions/objects.ts";
 
+import type {SaveStatus} from "../../utils/useAutoSave.tsx";
+
+const statusMessages = {
+    idle: 'Not saved',
+    saving: 'Saving...',
+    saved: 'Saved!',
+    error: 'Error saving =(',
+}
+
 type ToolbarProps = {
+    saveStatus: SaveStatus
+    triggerSave: () => void
     domainState: Presentation
     selectedSlideIds: string[],
     selectedObjectIds: string[],
@@ -187,6 +198,8 @@ function Toolbar(props: ToolbarProps) {
                 }
                 onClick={onRemoveObjects}
             />
+
+            <Button text={statusMessages[props.saveStatus]} onClick={props.triggerSave}/>
         </div>
     )
 }

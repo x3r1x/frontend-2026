@@ -6,11 +6,11 @@ const API_BASE = 'http://localhost:3000/api';
 async function getPresentations(): Promise<Presentation[]> {
     const token = localStorage.getItem('token')
     const response = await fetch(`${API_BASE}/presentations`, {
-        headers: {Authorisation: `Bearer ${token}`}
+        headers: {Authorization: `Bearer ${token}`}
     })
 
     if (!response.ok) {
-        throw new Error('Загрущка презентации неуспешна')
+        throw new Error('Загрузка презентации неуспешна')
     }
 
     const data = await response.json()
@@ -40,7 +40,7 @@ async function getPresentation(id: string): Promise<Presentation> {
     })
 }
 
-async function savePresentation(presentation: Presentation): Promise<void> {
+async function savePresentation(presentation: Presentation): Promise<string> {
     const result = PresentationSchema.safeParse(presentation)
     if (!result.success) {
         throw new Error(`Validation failed: ${result.error.message}`)
@@ -65,6 +65,17 @@ async function savePresentation(presentation: Presentation): Promise<void> {
     if (!response.ok) {
         throw new Error('Save failed')
     }
+
+    if (presentation.id) {
+        return presentation.id
+    }
+
+    const {id} = await response.json()
+    if (!id) {
+        throw new Error('Missing presentation id')
+    }
+
+    return id
 }
 
 async function deletePresentation(id: string): Promise<void> {
@@ -77,6 +88,7 @@ async function deletePresentation(id: string): Promise<void> {
 }
 
 export {
+    getPresentation,
     getPresentations,
     savePresentation,
     deletePresentation

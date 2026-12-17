@@ -1,0 +1,158 @@
+.container {
+    min-height: 100vh;
+    background-color: rgba(116, 176, 255, 0.3);
+    color: #000000;
+    font: 400 16px "Jost", sans-serif;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 8px 2%;
+    background-color: #FFFFFF;
+}
+
+.header > :first-child {
+    margin-right: auto;
+}
+
+.logout {
+    color: inherit;
+    text-decoration: none;
+}
+
+.main {
+    max-width: 1352px;
+    margin: auto;
+    padding: 32px 2%;
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: 500;
+}
+
+.create {
+    background-color: #AC74FF;
+    padding: 8px 16px;
+    border-radius: 30px;
+    color: #000000;
+    text-decoration: none;
+    transition: background-color 0.5s ease;
+}
+
+.create:hover {
+    background-color: #CCAAFF;
+}
+
+.preview {
+    padding: 8px 16px;
+    border-radius: 30px;
+    color: #000000;
+    text-decoration: none;
+    transition: background-color 0.5s ease;
+    background-color: rgba(116, 176, 255, 0.5);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 320px);
+    gap: 24px;
+    list-style: none;
+}
+
+.card {
+    padding: 16px;
+    border-radius: 24px;
+    background-color: #FFFFFF;
+}
+
+.empty {
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 20px;
+}
+
+.edit {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.cover {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    outline: 1px solid rgba(116, 176, 255, 0.5);
+    pointer-events: none;
+}
+
+.name {
+    margin: 12px 4px;
+    font-size: 20px;
+    font-weight: 500;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.delete {
+    padding: 8px;
+    border: none;
+    background-color: transparent;
+    color: #B00020;
+    font: inherit;
+    cursor: pointer;
+}
+
+.edit:hover .cover {
+    outline: 2px solid #AC74FF;
+}
+
+.empty:hover {
+    outline: 2px solid #AC74FF;
+}
+
+.containerDark {
+    background-color: #4D4D4D;
+    color: #FFFFFF;
+    color-scheme: dark;
+}
+
+.headerDark {
+    background-color: #000000;
+}
+
+.cardDark {
+    background-color: #000000;
+}
+
+.previewDark {
+    background-color: #74B0FF;
+}
+
+.deleteDark {
+    color: #FF939E;
+}

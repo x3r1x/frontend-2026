@@ -1,3 +1,8 @@
+import icon4 from "./assets/rectangle.png"
+import icon3 from "./assets/icon.png"
+import icon2 from "./assets/mouse.png"
+import icon1 from "./assets/trash icon.png"
+import icon0 from "./assets/plus.png"
 const TEXT_CONSTANTS = {
     EXPORT_PRESENTATION_TEXT: "Export",
     PREVIEW_TEXT: "Preview",
@@ -14,11 +19,11 @@ const TEXT_CONSTANTS = {
 }
 
 const PATH_CONSTANTS = {
-    PLUS_IMAGE_SRC: "src/assets/plus.png",
-    TRASH_ICON_SRC: "src/assets/trash icon.png",
-    MOUSE_ICON_SRC: "src/assets/mouse.png",
-    APP_ICON_SRC: "src/assets/icon.png",
-    BACKGROUND_ICON_SRC: "src/assets/rectangle.png",
+    PLUS_IMAGE_SRC: icon0,
+    TRASH_ICON_SRC: icon1,
+    MOUSE_ICON_SRC: icon2,
+    APP_ICON_SRC: icon3,
+    BACKGROUND_ICON_SRC: icon4,
 }
 
 const SCALES_CONSTANTS = {

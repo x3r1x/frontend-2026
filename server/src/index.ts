@@ -11,7 +11,10 @@ import presentationRoutes from './routes/presentations.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = Fastify({ logger: true });
 
-await app.register(cors, { origin: true });
+await app.register(cors, {
+    origin: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE'],
+});
 
 await app.register(helmet);
 

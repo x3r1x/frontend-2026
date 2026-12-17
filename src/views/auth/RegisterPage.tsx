@@ -1,3 +1,4 @@
+import {Link, useLocation, useNavigate} from "react-router-dom";
 import {useState} from "react";
 import {register} from "../../services/auth.ts";
 import useTheme from "../../utils/themeContext/useTheme.tsx";
@@ -5,6 +6,8 @@ import validateCredentials from "./validateCredentials.ts";
 import style from "./AuthPage.module.css";
 
 function RegisterPage() {
+    const navigate = useNavigate()
+    const location = useLocation()
     const {theme} = useTheme()
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
@@ -21,18 +24,16 @@ function RegisterPage() {
         try {
             await register(address, password)
 
-            setEmail("")
-            setPassword("")
+            navigate("/login", {state: location.state, replace: true})
         } catch (error) {
-            const message = error.message
-            console.error(message)
+            console.error(error)
         }
     }
 
     return (
         <div className={style.container + " " + containerThemeClassName}>
             <div className={style.card + " " + cardThemeClassName} onKeyDown={event => {
-                if (event.key === "Enter") {
+                if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
                     handleRegister()
                 }
             }}>
@@ -55,6 +56,7 @@ function RegisterPage() {
                 />
 
                 <a className={style.actionButton} onClick={handleRegister}>Register</a>
+                <Link to="/login" state={location.state}>Log in</Link>
             </div>
         </div>
     )

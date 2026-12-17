@@ -1,0 +1,38 @@
+import {useEffect, useState} from 'react';
+import PreviewOverlay from '../views/previewOverlay/PreviewOverlay.js';
+import {Link, useParams, useNavigate} from 'react-router-dom';
+import {getPresentation} from '../services/presentation.js';
+import type {Presentation} from '../schemas/presentation.js';
+
+function ViewPage() {
+    const {id} = useParams<{ id: string }>();
+    const navigate = useNavigate();
+    const [presentation, setPresentation] = useState<Presentation | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!id) return;
+        getPresentation(id)
+            .then(data => {
+                setPresentation(data);
+                setLoading(false);
+            })
+            .catch(() => {
+                setError('Презентация не найдена');
+                setLoading(false);
+            });
+    }, [id]);
+
+    if (loading) {
+        return <div>Загрузка...</div>;
+    }
+
+    if (error || !presentation) {
+        return <div>{error || 'Презентация не найдена'} <Link to="/">Мои презентации</Link></div>;
+    }
+
+    return <PreviewOverlay presentation={presentation} onClose={() => navigate('/')}/>;
+}
+
+export default ViewPage;

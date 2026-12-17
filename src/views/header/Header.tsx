@@ -1,3 +1,4 @@
+import {Link} from "react-router-dom";
 import style from "./Header.module.css";
 import inputStyle from "../../components/general/textInput/TextInput.module.css";
 import AppIcon from "../../components/header/appIcon/AppIcon.js";
@@ -43,7 +44,7 @@ function Header(props: HeaderProps) {
     return (
         <div className={style.container + " " + containerThemeClassName}>
             <div className={style.nameDiv}>
-                <AppIcon/>
+                <Link to="/" aria-label="Мои презентации" title="Мои презентации"><AppIcon/></Link>
                 <TextInput
                     text={props.presentationName}
                     className={inputStyle.nameField + " " + textInputThemeClassName}

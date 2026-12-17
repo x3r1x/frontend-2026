@@ -1,3 +1,5 @@
 .container {
-    height: 60%;
+    display: block;
+    height: min(6vh, 40px);
+    width: auto;
 }

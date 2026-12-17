@@ -2,6 +2,9 @@ import type {FastifyInstance} from 'fastify';
 import {prepare} from '../db.js';
 import {authenticate} from '../middleware/auth.js';
 
+// Изображения и фон передаются внутри JSON в формате Base64.
+const bodyLimit = 32 * 1024 * 1024;
+
 type PresentationContent = { id: string; name: string; data: string; updated_at: string };
 
 export default async function presentationRoutes(app: FastifyInstance): Promise<void> {
@@ -28,7 +31,7 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
         return presentation;
     });
 
-    app.post('/', async (request, reply) => {
+    app.post('/', {bodyLimit}, async (request, reply) => {
         const user = authenticate(request);
         const body = request.body as { name: string; data: string };
         const { name, data } = body ?? {};
@@ -53,7 +56,7 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
         });
     });
 
-    app.put('/:id', async (request, reply) => {
+    app.put('/:id', {bodyLimit}, async (request, reply) => {
         const user = authenticate(request);
         const { id } = request.params as { id: string };
         const { name, data } = (request.body ?? {}) as { name?: string; data?: string };
