@@ -2,7 +2,6 @@ import type {FastifyInstance} from 'fastify';
 import {prepare} from '../db.js';
 import {authenticate} from '../middleware/auth.js';
 
-// Изображения и фон передаются внутри JSON в формате Base64.
 const bodyLimit = 32 * 1024 * 1024;
 
 type PresentationContent = { id: string; name: string; data: string; updated_at: string };

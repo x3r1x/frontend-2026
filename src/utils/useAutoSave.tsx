@@ -7,16 +7,22 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 function useAutoSave(presentation: Presentation | null) {
     const [status, setStatus] = useState<SaveStatus>('idle');
     const timerRef = useRef<number | null>(null);
-    const prevPresentationRef = useRef<string>('');
+    const prevPresentationRef = useRef<string | null>(null);
 
     useEffect(() => {
         if (!presentation) {
+          prevPresentationRef.current = null;
           return;
         }
 
         const current = JSON.stringify(presentation);
-        if (current === prevPresentationRef.current) return;
+        const previous = prevPresentationRef.current;
         prevPresentationRef.current = current;
+
+        if (previous === null || current === previous) {
+            return
+        }
+
         setStatus('saving');
 
         if (timerRef.current) {
