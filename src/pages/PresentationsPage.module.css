@@ -49,17 +49,17 @@
     font-weight: 500;
 }
 
-.create {
-    background-color: #AC74FF;
-    padding: 8px 16px;
-    border-radius: 30px;
-    color: #000000;
-    text-decoration: none;
-    transition: background-color 0.5s ease;
+.headingActions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-left: auto;
 }
 
-.create:hover {
-    background-color: #CCAAFF;
+@media (max-width: 480px) {
+    .headingActions {
+        grid-template-columns: 1fr;
+    }
 }
 
 .preview {

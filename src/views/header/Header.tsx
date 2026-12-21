@@ -7,6 +7,7 @@ import HeaderButton from "../../components/header/headerButton/HeaderButton.js";
 import {TEXT_CONSTANTS} from "../../AppConstants.js";
 import TextInput from "../../components/general/textInput/TextInput.js";
 import useTheme from "../../utils/themeContext/useTheme.tsx";
+import useJsonExport from "../../utils/useJsonExport.js"
 import usePdfExport from "../../utils/usePdfExport.tsx";
 import {useAppDispatch} from "../../utils/useAppDispatch.tsx";
 import {updatePresentationName} from "../../store/slices/presentationSlice.ts";
@@ -24,6 +25,7 @@ type HeaderProps = {
 
 function Header(props: HeaderProps) {
     const {theme} = useTheme()
+    const {exportToJson} = useJsonExport()
     const {exportToPdf} = usePdfExport()
 
     const dispatch = useAppDispatch()
@@ -78,6 +80,12 @@ function Header(props: HeaderProps) {
                     text={TEXT_CONSTANTS.EXPORT_PRESENTATION_TEXT}
                     enabled={true}
                     onClick={() => exportToPdf(currentState)}
+                />
+
+                <HeaderButton
+                    text={TEXT_CONSTANTS.EXPORT_JSON_TEXT}
+                    enabled={true}
+                    onClick={() => exportToJson(currentState)}
                 />
             </div>
         </div>

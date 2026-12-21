@@ -1,3 +1,5 @@
+import ActionButton from "../components/general/actionButton/ActionButton.js"
+import ImportButton from "../components/ImportButton.js"
 import {useAppDispatch} from '../utils/useAppDispatch.js';
 import {setToast} from '../store/slices/uiSlice.js';
 import {useEffect, useState} from 'react';
@@ -75,7 +77,10 @@ function PresentationsPage() {
             <div className={style.main}>
                 <div className={style.heading}>
                     <h1 className={style.title}>Мои презентации</h1>
-                    <Link className={style.create} to="/editor">+ Создать презентацию</Link>
+                    <div className={style.headingActions}>
+                        <ActionButton to="/editor">+ Создать презентацию</ActionButton>
+                        <ImportButton/>
+                    </div>
                 </div>
 
                 {loading && <p role="status">Загрузка презентаций</p>}

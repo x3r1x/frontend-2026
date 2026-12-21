@@ -3,8 +3,10 @@ import icon3 from "./assets/icon.png"
 import icon2 from "./assets/mouse.png"
 import icon1 from "./assets/trash icon.png"
 import icon0 from "./assets/plus.png"
+
 const TEXT_CONSTANTS = {
-    EXPORT_PRESENTATION_TEXT: "Export",
+    EXPORT_PRESENTATION_TEXT: "Export PDF",
+    EXPORT_JSON_TEXT: "Export JSON",
     PREVIEW_TEXT: "Preview",
     THEME_HEADER_TEXT: "Theme",
     THEME_FOOTER_TEXT: "Default: OS",
