@@ -1,8 +1,10 @@
+import uiSlice from "./slices/uiSlice.ts";
 import {configureStore, createListenerMiddleware} from "@reduxjs/toolkit";
 import presentationSlice, {setPresentation} from "./slices/presentationSlice.ts";
 import historySlice, {pushHistory} from "./slices/historySlice.ts";
 
 export type RootState = {
+    ui: ReturnType<typeof uiSlice>;
     presentation: ReturnType<typeof presentationSlice>;
     history: ReturnType<typeof historySlice>;
 }
@@ -30,6 +32,7 @@ historyMiddleware.startListening({
 
 export const store = configureStore({
     reducer: {
+        ui: uiSlice,
         presentation: presentationSlice,
         history: historySlice
     },

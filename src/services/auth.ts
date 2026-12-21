@@ -11,7 +11,8 @@ async function register(email: string, password: string): Promise<AuthResponse> 
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({email, password}),
     });
-    if (!res.ok) throw new Error('Registration failed');
+    if (res.status === 409) throw new Error('This email is already registered');
+    if (!res.ok) throw new Error('Registration failed. Please try again.');
     return res.json();
 }
 
@@ -21,7 +22,8 @@ async function login(email: string, password: string): Promise<AuthResponse> {
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({email, password}),
     });
-    if (!res.ok) throw new Error('Login failed');
+    if (res.status === 401) throw new Error('Incorrect email or password');
+    if (!res.ok) throw new Error('Login failed. Please try again.');
     const data = await res.json();
     localStorage.setItem('token', data.token);
     return data;

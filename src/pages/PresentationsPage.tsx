@@ -1,3 +1,5 @@
+import {useAppDispatch} from '../utils/useAppDispatch.js';
+import {setToast} from '../store/slices/uiSlice.js';
 import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
 import AppIcon from '../components/header/appIcon/AppIcon.js';
@@ -11,6 +13,8 @@ import SlideView from '../views/slideView/SlideView.js';
 import style from './PresentationsPage.module.css';
 
 function PresentationsPage() {
+    const dispatch = useAppDispatch();
+    const [loadError, setLoadError] = useState(false);
     const {theme} = useTheme();
     const [presentations, setPresentations] = useState<Presentation[]>([]);
     const [loading, setLoading] = useState(true);
@@ -20,15 +24,24 @@ function PresentationsPage() {
         if (loading) {
             getPresentations()
                 .then(setPresentations)
+                .catch(() => setLoadError(true))
                 .finally(() => setLoading(false));
         }
     }, [loading]);
 
     async function handleDelete({id}: Presentation) {
+        if (deleting) return;
         setDeleting(id);
-        deletePresentation(id)
-            .then(() => setPresentations(prev => prev.filter(p => p.id !== id)))
-            .finally(() => setDeleting(null))
+        try {
+            await deletePresentation(id);
+            setPresentations(prev => prev.filter(p => p.id !== id));
+
+            dispatch(setToast({message: 'Presentaion deleted', type: 'success'}));
+        } catch {
+            dispatch(setToast({message: 'Could not delete presentation', type: 'error'}));
+        } finally {
+            setDeleting(null);
+        }
     }
 
     const containerDarkClassName = theme === "dark"
@@ -67,7 +80,18 @@ function PresentationsPage() {
 
                 {loading && <p role="status">Загрузка презентаций</p>}
 
-                {!loading && !presentations.length &&
+                {loadError && <div >
+                    <p>
+                        Не удалось загрузить презентации.
+                    </p>
+
+                    <button onClick={() => {
+                        setLoadError(false);
+                        setLoading(true);
+                    }}>Повторить</button>
+                </div>}
+
+                {!loading && !loadError && !presentations.length &&
                     <Link className={style.card + " " + cardDarkClassName + " " + style.empty} to="/editor">+ Создать
                         первую презентацию</Link>
                 }
@@ -96,7 +120,7 @@ function PresentationsPage() {
                                 <Link className={style.preview + " " + previewDarkClassName}
                                       to={`/view/${p.id}`}>Просмотр</Link>
 
-                                <a
+                                <button disabled={deleting !== null}
                                     className={style.delete + " " + deleteDarkClassName}
                                     onClick={() => handleDelete(p)}
                                 >
@@ -105,7 +129,7 @@ function PresentationsPage() {
                                             ? 'Удаление'
                                             : 'Удалить'
                                     }
-                                </a>
+                                </button>
                             </div>
                         </li>
                     ))}

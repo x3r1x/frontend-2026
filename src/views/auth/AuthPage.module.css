@@ -33,6 +33,8 @@
 }
 
 .actionButton {
+    border: none;
+    font: inherit;
     padding: 8px 12px;
     border-radius: 30px;
     background-color: #ac74ff;

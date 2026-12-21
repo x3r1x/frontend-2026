@@ -19,17 +19,17 @@ function ViewPage() {
                 setLoading(false);
             })
             .catch(() => {
-                setError('Презентация не найдена');
+                setError('Could not load presentation');
                 setLoading(false);
             });
     }, [id]);
 
     if (loading) {
-        return <div>Загрузка...</div>;
+        return <div role="status">Загрузка...</div>;
     }
 
     if (error || !presentation) {
-        return <div>{error || 'Презентация не найдена'} <Link to="/">Мои презентации</Link></div>;
+        return <div>{error || 'Could not load presentation'} <Link to="/">Мои презентации</Link></div>;
     }
 
     return <PreviewOverlay presentation={presentation} onClose={() => navigate('/')}/>;

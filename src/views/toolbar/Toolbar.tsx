@@ -19,7 +19,7 @@ const statusMessages = {
     idle: 'Not saved',
     saving: 'Saving...',
     saved: 'Saved!',
-    error: 'Error saving =(',
+    error: 'Save failed. Retry',
 }
 
 type ToolbarProps = {

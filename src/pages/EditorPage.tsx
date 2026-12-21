@@ -1,7 +1,8 @@
-import {Link, useNavigate, useParams} from "react-router-dom";
+import {useNavigate, useParams} from "react-router-dom";
 import {getPresentation, savePresentation} from "../services/presentation.js";
 import {useAppDispatch} from "../utils/useAppDispatch.js";
 import {setPresentation} from "../store/slices/presentationSlice.js";
+import {setToast} from "../store/slices/uiSlice.js";
 import {clearHistory} from "../store/slices/historySlice.js";
 import Header from "../views/header/Header.js";
 import style from "../App.module.css"
@@ -126,58 +127,51 @@ export default function EditorPage() {
     const {id} = useParams()
     const navigate = useNavigate()
     const dispatch = useAppDispatch()
-    const [result, setResult] = useState<{ id?: string, error: boolean } | null>(null)
+    const [loadedId, setLoadedId] = useState<string | null>(null)
 
     useEffect(() => {
         let active = true
 
-        if (!id) {
-            savePresentation({id: "", name: "New presentation", slideCollection: []})
-                .then(newId => {
+        async function openPresentation() {
+            try {
+                if (!id) {
+                    const newId = await savePresentation({id: "", name: "New presentation", slideCollection: []})
                     if (active) {
                         navigate(`/editor/${newId}`, {replace: true})
                     }
-                })
-                .catch(() => {
-                    if (active) {
-                        setResult({id, error: true})
-                    }
-                })
-            return () => {
-                active = false
+                    return
+                }
+
+                const presentation = await getPresentation(id)
+
+                if (!active) {
+                    return
+                }
+
+                dispatch(clearHistory())
+                dispatch(setPresentation(presentation))
+                setLoadedId(id)
+            } catch {
+                if (!active) return
+
+                const message = id
+                    ? "Не удалось загрузить презентацию."
+                    : "Не удалось создать презентацию."
+
+                dispatch(setToast({message, type: "error"}))
+                navigate("/", {replace: true})
             }
         }
 
-        getPresentation(id).then(presentation => {
-            if (!active) {
-                return
-            }
-
-            dispatch(clearHistory())
-            dispatch(setPresentation(presentation))
-
-            setResult({id, error: false})
-        }).catch(() => {
-            if (active) {
-                setResult({id, error: true})
-            }
-        })
-
+        openPresentation()
         return () => {
             active = false
         }
     }, [dispatch, id, navigate])
 
-    if (!result || result.id !== id) {
+    if (loadedId !== id) {
         return <div>Загрузка...</div>
     }
 
-    if (result.error) {
-        return <div>{
-            id
-                ? "Презентация не найдена."
-                : "Не удалось создать презентацию."
-        } <Link to="/">Мои презентации</Link></div>
-    }
     return <Editor/>
 }
