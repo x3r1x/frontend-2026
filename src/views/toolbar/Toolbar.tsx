@@ -109,7 +109,7 @@ function Toolbar(props: ToolbarProps) {
                 style={{display: "none"}}
                 ref={inputRef}
                 type={"file"}
-                accept={"image/"}
+                accept="image/*"
                 onChange={onFileChange}
             />
             <Button

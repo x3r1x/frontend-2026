@@ -1,37 +1,32 @@
+import { uploadSlideImage } from '../services/storage.js';
 import {useCallback, useRef} from "react";
 import * as React from "react";
 
-const useImageLoader = (onImageLoad: (dataUrl: string) => void) => {
-    const inputRef = useRef<HTMLInputElement|null>(null)
+const useImageLoader = (onImageLoad: (url: string) => void) => {
+    const fileInputRef = useRef<HTMLInputElement|null>(null)
 
     const onLoaderButtonClick = () => {
-        inputRef.current?.click()
+        fileInputRef.current?.click()
     }
 
-    const onFileChange = useCallback(
-        (event: React.ChangeEvent<HTMLInputElement>) => {
-            const file = event.target.files?.[0]
-
-            if (!file) {
-                return;
-            }
-
-            const reader = new FileReader()
-
-            reader.onload = () => {
-                if (typeof reader.result === "string") {
-                    onImageLoad(reader.result)
-                }
-            }
-
-            reader.readAsDataURL(file)
-        }, [onImageLoad]
-    )
+  const handleFileChange = useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const url = await uploadSlideImage(file);
+      onImageLoad(url);
+    } catch {
+      alert('Could not load image');
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, [onImageLoad]);
 
     return {
-        inputRef,
+        inputRef: fileInputRef,
         onLoaderButtonClick,
-        onFileChange
+        onFileChange: handleFileChange
     }
 }
 
