@@ -1,5 +1,5 @@
 import {useNavigate, useParams} from "react-router-dom";
-import {getPresentation, savePresentation} from "../services/presentation.js";
+import {fetchPresentation, createPresentationAsync} from "../store/slices/serverSlice.js";
 import {useAppDispatch} from "../utils/useAppDispatch.js";
 import {setPresentation} from "../store/slices/presentationSlice.js";
 import {setToast} from "../store/slices/uiSlice.js";
@@ -19,14 +19,14 @@ import TextStylePanel, {type TextStylePreview} from "../components/textStylePane
 import useHistoryUI from "../utils/useHistoryUI.tsx";
 import {useSelector} from "react-redux";
 import type {RootState} from "../store";
-import useAutoSave from "../utils/useAutoSave.tsx";
+import useServerSync from "../utils/useServerSync.tsx";
 
 function Editor() {
     const domainState = useSelector(
         (state: RootState) => state.presentation.presentation,
         (prev, next) => prev === next || JSON.stringify(prev) === JSON.stringify(next)
     );
-    const {status, triggerSave} = useAutoSave(domainState);
+    const {status, triggerSave} = useServerSync(domainState);
 
     const [textStylePreview, setTextStylePreview] = useState<TextStylePreview | undefined>(undefined)
     const [previewMode, setPreviewMode] = useState<boolean>(false)
@@ -135,21 +135,23 @@ export default function EditorPage() {
         async function openPresentation() {
             try {
                 if (!id) {
-                    const newId = await savePresentation({id: "", name: "New presentation", slideCollection: []})
+                    const newId = await dispatch(createPresentationAsync("New presentation")).unwrap()
+
                     if (active) {
+                        dispatch(clearHistory())
                         navigate(`/editor/${newId}`, {replace: true})
                     }
                     return
                 }
 
-                const presentation = await getPresentation(id)
+                const presentation = await dispatch(fetchPresentation(id)).unwrap()
 
                 if (!active) {
                     return
                 }
 
-                dispatch(clearHistory())
                 dispatch(setPresentation(presentation))
+                dispatch(clearHistory())
                 setLoadedId(id)
             } catch {
                 if (!active) return
@@ -173,5 +175,5 @@ export default function EditorPage() {
         return <div>Загрузка...</div>
     }
 
-    return <Editor/>
+    return <Editor key={id}/>
 }

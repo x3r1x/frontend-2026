@@ -1,6 +1,7 @@
 import ActionButton from "../components/general/actionButton/ActionButton.js"
 import ImportButton from "../components/ImportButton.js"
 import {useAppDispatch} from '../utils/useAppDispatch.js';
+import {clearHistory} from '../store/slices/historySlice.js';
 import {setToast} from '../store/slices/uiSlice.js';
 import {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
@@ -9,7 +10,7 @@ import ThemeSwitcher from '../components/header/themeSwitcher/ThemeSwitcher.js';
 import {SCALES_CONSTANTS} from '../AppConstants.js';
 import type {Presentation} from '../schemas/presentation.js';
 import {logout} from '../services/auth.js';
-import {deletePresentation, getPresentations} from '../services/presentation.js';
+import {removePresentationAsync, fetchPresentations} from '../store/slices/serverSlice.js';
 import useTheme from '../utils/themeContext/useTheme.js';
 import SlideView from '../views/slideView/SlideView.js';
 import style from './PresentationsPage.module.css';
@@ -24,21 +25,22 @@ function PresentationsPage() {
 
     useEffect(() => {
         if (loading) {
-            getPresentations()
+            dispatch(fetchPresentations()).unwrap()
                 .then(setPresentations)
                 .catch(() => setLoadError(true))
                 .finally(() => setLoading(false));
         }
-    }, [loading]);
+    }, [dispatch, loading]);
 
     async function handleDelete({id}: Presentation) {
         if (deleting) return;
         setDeleting(id);
         try {
-            await deletePresentation(id);
+            await dispatch(removePresentationAsync(id)).unwrap();
+            dispatch(clearHistory());
             setPresentations(prev => prev.filter(p => p.id !== id));
 
-            dispatch(setToast({message: 'Presentaion deleted', type: 'success'}));
+            dispatch(setToast({message: 'Presentation deleted', type: 'success'}));
         } catch {
             dispatch(setToast({message: 'Could not delete presentation', type: 'error'}));
         } finally {
@@ -83,9 +85,9 @@ function PresentationsPage() {
                     </div>
                 </div>
 
-                {loading && <p role="status">Загрузка презентаций</p>}
+                {loading && <p>Загрузка презентаций</p>}
 
-                {loadError && <div >
+                {loadError && <div>
                     <p>
                         Не удалось загрузить презентации.
                     </p>

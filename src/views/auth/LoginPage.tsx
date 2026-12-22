@@ -35,8 +35,8 @@ function LoginPage() {
 
             dispatch(setToast({message: "Logged in", type: "success"}))
             navigate(location.state?.from ?? "/", {replace: true})
-        } catch (error) {
-            setError(`Error: ${error.message}`)
+        } catch {
+            setError(`Error!`)
         } finally {
             setLoading(false)
         }
@@ -72,9 +72,10 @@ function LoginPage() {
                 {error && <div className={style.error}>{error}</div>}
 
                 <button className={style.actionButton} disabled={loading} onClick={handleLogin}>
-                    {loading
-                        ? "Logging in..."
-                        : "Log in"
+                    {
+                        loading
+                            ? "Logging in..."
+                            : "Log in"
                     }
                 </button>
 

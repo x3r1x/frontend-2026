@@ -1,19 +1,24 @@
 import {useEffect, useState} from 'react';
 import PreviewOverlay from '../views/previewOverlay/PreviewOverlay.js';
 import {Link, useParams, useNavigate} from 'react-router-dom';
-import {getPresentation} from '../services/presentation.js';
+import {fetchPresentation} from '../store/slices/serverSlice.js'
+import {useAppDispatch} from '../utils/useAppDispatch.js';
 import type {Presentation} from '../schemas/presentation.js';
 
 function ViewPage() {
     const {id} = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const dispatch = useAppDispatch();
     const [presentation, setPresentation] = useState<Presentation | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!id) return;
-        getPresentation(id)
+        if (!id) {
+            return
+        }
+
+        dispatch(fetchPresentation(id)).unwrap()
             .then(data => {
                 setPresentation(data);
                 setLoading(false);
@@ -22,7 +27,7 @@ function ViewPage() {
                 setError('Could not load presentation');
                 setLoading(false);
             });
-    }, [id]);
+    }, [dispatch, id]);
 
     if (loading) {
         return <div role="status">Загрузка...</div>;

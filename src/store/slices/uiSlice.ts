@@ -5,9 +5,19 @@ interface ToastMessage {
     type: 'success' | 'error' | 'info';
 }
 
+interface UIState {
+    toast: ToastMessage | null;
+    toastId: number;
+}
+
+const initialState: UIState = {
+    toast: null,
+    toastId: 0,
+};
+
 const uiSlice = createSlice({
     name: 'ui',
-    initialState: {toast: null, toastId: 0},
+    initialState,
     reducers: {
         setToast(state, action: PayloadAction<ToastMessage>) {
             state.toast = action.payload;

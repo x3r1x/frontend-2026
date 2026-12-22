@@ -6,9 +6,8 @@ import {setPresentation} from '../store/slices/presentationSlice.js'
 import {clearHistory} from '../store/slices/historySlice.js'
 import {setToast} from '../store/slices/uiSlice.js'
 import type {PresentationInput} from '../schemas/presentation.js'
-
 import {useNavigate} from 'react-router-dom'
-import {savePresentation} from '../services/presentation.js'
+import {savePresentationAsync} from '../store/slices/serverSlice.js'
 
 type ImportButtonProps = {
     presentationId?: string
@@ -55,7 +54,7 @@ function ImportButton({presentationId, onImport}: ImportButtonProps) {
 
                 presentation.id = presentationId
             } else {
-                presentation.id = await savePresentation({...presentation, id: ''})
+                presentation.id = await dispatch(savePresentationAsync({...presentation, id: ''})).unwrap()
             }
 
             dispatch(setPresentation(presentation))

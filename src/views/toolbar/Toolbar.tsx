@@ -12,8 +12,7 @@ import {addSlide, removeSlides, addSlideObject, removeObjects} from "../../store
 import {generateId} from "../../actions/presentation.ts";
 import {getDefaultBaseObject, getDefaultTextObjectProps} from "../../data.ts";
 import {type ImageObjectProps} from "../../actions/objects.ts";
-
-import type {SaveStatus} from "../../utils/useAutoSave.tsx";
+import type {SaveStatus} from "../../utils/useServerSync.tsx";
 
 const statusMessages = {
     idle: 'Not saved',
